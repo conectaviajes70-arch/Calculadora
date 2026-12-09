@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#00d4ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Conecta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Calculadora de viajes rentables para conductores de Uber y DiDi" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="pwa-icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="pwa-icons/icon-512.png" />
+  <title>Conecta – Calculadora de Viajes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       CONECTA — Sistema de Temas + Estética Neón
+       ============================================================ */
+    :root,
+    [data-theme="dark"] {
+      --bg: #020617;
+      --surface: rgba(8, 22, 45, 0.72);
+      --surface-2: rgba(14, 36, 68, 0.62);
+      --line: rgba(0, 212, 255, 0.28);
+      --text: #f0fbff;
+      --muted: #9cc9dd;
+      --accent: #00d4ff;
+      --accent-2: #0077ff;
+      --green: #00e5a0;
+      --red: #ff4d6d;
+      --warning: #fbbf24;
+      --aurora-1: rgba(0, 212, 255, 0.18);
+      --aurora-2: rgba(0, 119, 255, 0.14);
+      --aurora-3: rgba(0, 229, 160, 0.08);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(241, 245, 249, 0.92);
+      --line: rgba(0, 119, 255, 0.22);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0077ff;
+      --accent-2: #00a8e8;
+      --green: #059669;
+      --red: #e11d48;
+      --warning: #d97706;
+      --aurora-1: rgba(0, 119, 255, 0.06);
+      --aurora-2: rgba(0, 168, 232, 0.05);
+      --aurora-3: rgba(5, 150, 105, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background 0.35s ease, color 0.35s ease;
+      padding:
+        env(safe-area-inset-top, 0)
+        env(safe-area-inset-right, 0)
+        env(safe-area-inset-bottom, 0)
+        env(safe-area-inset-left, 0);
+      padding-bottom: 40px;
+      line-height: 1.45;
+    }
+
+    .font-display { font-family: 'Sora', system-ui, sans-serif; }
+
+    /* Aurora */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .aurora::before,
+    .aurora::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: floatGlow 18s ease-in-out infinite;
+    }
+    .aurora::before {
+      width: 60vmax; height: 60vmax;
+      top: -20%; left: -15%;
+      background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
+    }
+    .aurora::after {
+      width: 50vmax; height: 50vmax;
+      bottom: -15%; right: -10%;
+      background: radial-gradient(circle, var(--aurora-2) 0%, transparent 70%);
+      animation-delay: -7s;
+      animation-duration: 22s;
+    }
+    [data-theme="light"] .aurora::before,
+    [data-theme="light"] .aurora::after {
+      opacity: 0.7;
+      filter: blur(100px);
+    }
+    @keyframes floatGlow {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(4%, 6%) scale(1.05); }
+      66% { transform: translate(-3%, -4%) scale(0.97); }
+    }
+
+    /* Glass */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    }
+    [data-theme="light"] .glass {
+      box-shadow: 0 4px 24px rgba(0, 80, 160, 0.08);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 16px 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 12px;
+      margin-top: 8px;
+      position: relative;
+    }
+    .logo-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      filter: drop-shadow(0 0 18px rgba(0, 212, 255, 0.45));
+      object-fit: cover;
+    }
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      color: var(--text);
+      font-size: 1.1rem;
+      transition: background 0.2s;
+    }
+    .theme-toggle:hover { background: var(--surface); }
+
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Sora', system-ui, sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--accent);
+    }
+    .traffic-light { font-size: 0.95rem; letter-spacing: 2px; }
+
+    /* Cards */
+    .card {
+      padding: 20px 18px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-family: 'Sora', system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      margin-top: 14px;
+      font-weight: 500;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    /* Inputs */
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+    }
+    .input-field::placeholder {
+      color: var(--muted);
+      opacity: 0.65;
+    }
+    select.input-field {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239cc9dd' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+      cursor: pointer;
+    }
+
+    /* Input row with +/- */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-row .input-field {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+    }
+    .btn-adj {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--accent);
+      font-size: 1.4rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      user-select: none;
+      font-family: inherit;
+    }
+    .btn-adj:active {
+      background: rgba(0, 212, 255, 0.18);
+      border-color: var(--accent);
+      transform: scale(0.96);
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .quick-btns button {
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .quick-btns button:active {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Buttons */
+    .neon-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+      margin-top: 14px;
+      font-family: inherit;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .neon-btn:active { transform: scale(0.98); }
+    .neon-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 0 28px rgba(0, 212, 255, 0.4), 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      box-shadow: none;
+      margin-top: 10px;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      filter: none;
+      box-shadow: none;
+    }
+
+    .btn-save {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Result */
+    .result {
+      display: none;
+      margin-top: 16px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      text-align: center;
+      font-weight: 500;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      animation: fadeIn 0.25s ease;
+      border: 1px solid transparent;
+    }
+    .result.visible { display: block; }
+
+    .result.green {
+      background: rgba(0, 229, 160, 0.12);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .result.amber {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .result.red {
+      background: rgba(255, 77, 109, 0.12);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .result .desglose {
+      font-size: 0.88rem;
+      opacity: 0.9;
+      margin-bottom: 10px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .result .neta {
+      font-family: 'Sora', system-ui, sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 6px 0 6px;
+      letter-spacing: 0.3px;
+    }
+    .result .rentabilidad {
+      font-size: 0.95rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Offline badge */
+    .offline-badge {
+      display: none;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--warning);
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    .offline-badge.visible { display: block; }
+
+    /* Dynamic fields */
+    .campo-gasolina, .campo-electrico { display: none; }
+    .campo-gasolina.visible, .campo-electrico.visible { display: block; }
+
+    .footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(90%, 360px);
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      animation: toastIn 0.3s ease;
+      text-align: center;
+    }
+    .toast.success { border-color: var(--green); }
+    .toast.error { border-color: var(--red); }
+    .toast.info { border-color: var(--accent); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 380px) {
+      .card { padding: 16px 14px; }
+      .result .neta { font-size: 1.25rem; }
+      .btn-adj { width: 40px; height: 40px; font-size: 1.25rem; }
+      .logo-icon { width: 76px; height: 76px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <div class="container">
+    <div class="offline-badge" id="offlineBadge">📡 Modo offline activo</div>
+
+    <!-- Header -->
+    <div class="header">
+      <img src="logo.png" alt="Conecta" class="logo-icon" width="88" height="88" />
+      <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">🌓</button>
+    </div>
+
+    <div class="title">
+      <span class="traffic-light">🟢🟡🔴</span>
+      Calculadora de Viajes
+    </div>
+
+    <!-- Datos del Viaje -->
+    <div class="card glass">
+      <h2>Datos del Viaje</h2>
+
+      <label for="distancia">Distancia (km)</label>
+      <div class="input-row">
+        <button type="button" class="btn-adj" aria-label="Restar 1 km" onclick="ajustar('distancia', -1)">−</button>
+        <input type="number" id="distancia" class="input-field" placeholder="Ej. 12.5" min="0" step="0.1" inputmode="decimal" />
+        <button type="button" class="btn-adj" aria-label="Sumar 1 km" onclick="ajustar('distancia', 1)">+</button>
+      </div>
+      <div class="quick-btns">
+        <button type="button" onclick="ajustar('distancia', 5)">+5</button>
+        <button type="button" onclick="ajustar('distancia', 10)">+10</button>
+        <button type="button" onclick="ajustar('distancia', -5)">−5</button>
+      </div>
+
+      <label for="tiempo">Tiempo (minutos)</label>
+      <div class="input-row">
+        <button type="button" class="btn-adj" aria-label="Restar 1 min" onclick="ajustar('tiempo', -1)">−</button>
+        <input type="number" id="tiempo" class="input-field" placeholder="Ej. 35" min="0" step="1" inputmode="numeric" />
+        <button type="button" class="btn-adj" aria-label="Sumar 1 min" onclick="ajustar('tiempo', 1)">+</button>
+      </div>
+      <div class="quick-btns">
+        <button type="button" onclick="ajustar('tiempo', 5)">+5</button>
+        <button type="button" onclick="ajustar('tiempo', 10)">+10</button>
+        <button type="button" onclick="ajustar('tiempo', 15)">+15</button>
+      </div>
+
+      <label for="tarifa">Tarifa ofrecida ($)</label>
+      <div class="input-row">
+        <button type="button" class="btn-adj" aria-label="Restar $10" onclick="ajustar('tarifa', -10)">−</button>
+        <input type="number" id="tarifa" class="input-field" placeholder="Ej. 150" min="0" step="1" inputmode="decimal" />
+        <button type="button" class="btn-adj" aria-label="Sumar $10" onclick="ajustar('tarifa', 10)">+</button>
+      </div>
+      <div class="quick-btns">
+        <button type="button" onclick="ajustar('tarifa', 20)">+$20</button>
+        <button type="button" onclick="ajustar('tarifa', 50)">+$50</button>
+        <button type="button" onclick="ajustar('tarifa', -20)">−$20</button>
+      </div>
+
+      <button type="button" class="neon-btn btn-secondary" onclick="limpiarCampos()">Limpiar campos</button>
+
+      <div id="resultado" class="result"></div>
+    </div>
+
+    <!-- Configuración de Vehículo -->
+    <div class="card glass">
+      <h2>Configuración de Vehículo</h2>
+
+      <label for="tipoVehiculo">Tipo de vehículo</label>
+      <select id="tipoVehiculo" class="input-field" onchange="cambiarTipoVehiculo(); programarCalculo()">
+        <option value="gasolina">Auto Gasolina</option>
+        <option value="electrico">Auto Eléctrico</option>
+      </select>
+
+      <!-- Campos Gasolina -->
+      <div class="campo-gasolina visible" id="camposGasolina">
+        <label for="rendimiento">Rendimiento (km/l)</label>
+        <input type="number" id="rendimiento" class="input-field" placeholder="Ej. 13" min="0" step="0.1" inputmode="decimal" oninput="programarCalculo()" />
+
+        <label for="precioGasolina">Precio gasolina ($/l)</label>
+        <input type="number" id="precioGasolina" class="input-field" placeholder="Ej. 24.50" min="0" step="0.01" inputmode="decimal" oninput="programarCalculo()" />
+      </div>
+
+      <!-- Campos Eléctrico -->
+      <div class="campo-electrico" id="camposElectrico">
+        <label for="rendimientoElec">Rendimiento (km/kWh)</label>
+        <input type="number" id="rendimientoElec" class="input-field" placeholder="Ej. 6.5" min="0" step="0.1" inputmode="decimal" oninput="programarCalculo()" />
+
+        <label for="precioElectricidad">Precio electricidad ($/kWh)</label>
+        <input type="number" id="precioElectricidad" class="input-field" placeholder="Ej. 2.80" min="0" step="0.01" inputmode="decimal" oninput="programarCalculo()" />
+      </div>
+
+      <label for="mantenimiento">Mantenimiento ($/km)</label>
+      <input type="number" id="mantenimiento" class="input-field" placeholder="Ej. 1.20" min="0" step="0.01" inputmode="decimal" oninput="programarCalculo()" />
+
+      <button type="button" class="neon-btn btn-save" onclick="guardarConfig()">Guardar Configuración</button>
+    </div>
+
+    <div class="footer">Conecta · Calculadora de Viajes · PWA</div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // Umbrales ocultos (exactamente como el original)
+    const UMBRAL_KM = 8;
+    const UMBRAL_HORA = 180;
+
+    let debounceTimer = null;
+
+    // Tema
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('conectaTheme', next);
+    }
+    function loadTheme() {
+      const saved = localStorage.getItem('conectaTheme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+
+    // Toast
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    // Cargar configuración + listeners
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTheme();
+
+      const config = JSON.parse(localStorage.getItem('conectaConfig') || '{}');
+
+      if (config.tipoVehiculo) document.getElementById('tipoVehiculo').value = config.tipoVehiculo;
+      if (config.rendimiento) document.getElementById('rendimiento').value = config.rendimiento;
+      if (config.precioGasolina) document.getElementById('precioGasolina').value = config.precioGasolina;
+      if (config.rendimientoElec) document.getElementById('rendimientoElec').value = config.rendimientoElec;
+      if (config.precioElectricidad) document.getElementById('precioElectricidad').value = config.precioElectricidad;
+      if (config.mantenimiento) document.getElementById('mantenimiento').value = config.mantenimiento;
+
+      cambiarTipoVehiculo();
+
+      // Listeners en tiempo real
+      ['distancia', 'tiempo', 'tarifa'].forEach(id => {
+        document.getElementById(id).addEventListener('input', programarCalculo);
+      });
+
+      // Estado offline
+      actualizarEstadoOffline();
+      window.addEventListener('online', actualizarEstadoOffline);
+      window.addEventListener('offline', actualizarEstadoOffline);
+
+      // Service Worker
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registrado', reg.scope))
+          .catch(err => console.log('SW falló', err));
+      }
+    });
+
+    function actualizarEstadoOffline() {
+      const badge = document.getElementById('offlineBadge');
+      if (!navigator.onLine) {
+        badge.classList.add('visible');
+      } else {
+        badge.classList.remove('visible');
+      }
+    }
+
+    function programarCalculo() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(calcular, 320);
+    }
+
+    function ajustar(campo, delta) {
+      const el = document.getElementById(campo);
+      let val = parseFloat(el.value) || 0;
+      val = Math.max(0, val + delta);
+      if (campo === 'distancia') val = Math.round(val * 10) / 10;
+      else if (campo === 'tarifa') val = Math.round(val);
+      else val = Math.round(val);
+      el.value = val;
+      programarCalculo();
+    }
+
+    function cambiarTipoVehiculo() {
+      const tipo = document.getElementById('tipoVehiculo').value;
+      const gasolina = document.getElementById('camposGasolina');
+      const electrico = document.getElementById('camposElectrico');
+
+      if (tipo === 'gasolina') {
+        gasolina.classList.add('visible');
+        electrico.classList.remove('visible');
+      } else {
+        gasolina.classList.remove('visible');
+        electrico.classList.add('visible');
+      }
+    }
+
+    function guardarConfig() {
+      const config = {
+        tipoVehiculo: document.getElementById('tipoVehiculo').value,
+        rendimiento: parseFloat(document.getElementById('rendimiento').value) || 0,
+        precioGasolina: parseFloat(document.getElementById('precioGasolina').value) || 0,
+        rendimientoElec: parseFloat(document.getElementById('rendimientoElec').value) || 0,
+        precioElectricidad: parseFloat(document.getElementById('precioElectricidad').value) || 0,
+        mantenimiento: parseFloat(document.getElementById('mantenimiento').value) || 0
+      };
+      localStorage.setItem('conectaConfig', JSON.stringify(config));
+      showToast('✅ Configuración guardada correctamente', 'success');
+      programarCalculo();
+    }
+
+    function limpiarCampos() {
+      document.getElementById('distancia').value = '';
+      document.getElementById('tiempo').value = '';
+      document.getElementById('tarifa').value = '';
+      const res = document.getElementById('resultado');
+      res.className = 'result';
+      res.innerHTML = '';
+    }
+
+    function calcular() {
+      const distancia = parseFloat(document.getElementById('distancia').value);
+      const tiempoMin = parseFloat(document.getElementById('tiempo').value);
+      const tarifa = parseFloat(document.getElementById('tarifa').value);
+      const tipo = document.getElementById('tipoVehiculo').value;
+      const mantenimiento = parseFloat(document.getElementById('mantenimiento').value) || 0;
+
+      const res = document.getElementById('resultado');
+
+      if (!distancia || distancia <= 0 || !tiempoMin || tiempoMin <= 0 || isNaN(tarifa) || tarifa < 0) {
+        res.className = 'result';
+        res.innerHTML = '';
+        return;
+      }
+
+      let costoEnergia = 0;
+      let etiquetaEnergia = '';
+
+      if (tipo === 'gasolina') {
+        const rendimiento = parseFloat(document.getElementById('rendimiento').value) || 0;
+        const precioGasolina = parseFloat(document.getElementById('precioGasolina').value) || 0;
+
+        if (rendimiento <= 0) {
+          res.className = 'result amber visible';
+          res.innerHTML = 'Configura el rendimiento de gasolina en la sección de abajo.';
+          return;
+        }
+
+        costoEnergia = (distancia / rendimiento) * precioGasolina;
+        etiquetaEnergia = 'Gasolina';
+      } else {
+        const rendimientoElec = parseFloat(document.getElementById('rendimientoElec').value) || 0;
+        const precioElectricidad = parseFloat(document.getElementById('precioElectricidad').value) || 0;
+
+        if (rendimientoElec <= 0) {
+          res.className = 'result amber visible';
+          res.innerHTML = 'Configura el rendimiento eléctrico en la sección de abajo.';
+          return;
+        }
+
+        costoEnergia = (distancia / rendimientoElec) * precioElectricidad;
+        etiquetaEnergia = 'Electricidad';
+      }
+
+      const costoMantenimiento = distancia * mantenimiento;
+      const gananciaNeta = tarifa - costoEnergia - costoMantenimiento;
+
+      const porKm = gananciaNeta / distancia;
+      const horas = tiempoMin / 60;
+      const porHora = gananciaNeta / horas;
+
+      const energiaFmt = costoEnergia.toFixed(2);
+      const mantFmt = costoMantenimiento.toFixed(2);
+      const netaFmt = gananciaNeta.toFixed(2);
+      const kmFmt = porKm.toFixed(2);
+      const horaFmt = porHora.toFixed(2);
+
+      let clase = 'red';
+      if (porKm >= UMBRAL_KM && porHora >= UMBRAL_HORA) {
+        clase = 'green';
+      } else if (porKm >= UMBRAL_KM * 0.75 || porHora >= UMBRAL_HORA * 0.75) {
+        clase = 'amber';
+      }
+
+      res.className = `result ${clase} visible`;
+      res.innerHTML = `
+        <div class="desglose">
+          Costo ${etiquetaEnergia}: $${energiaFmt}<br>
+          Costo Mantenimiento: $${mantFmt}
+        </div>
+        <div class="neta">Ganancia neta: $${netaFmt}</div>
+        <div class="rentabilidad">${kmFmt}/km | ${horaFmt}/h</div>
+      `;
+    }
+  </script>
+</body>
+</html>
